@@ -1,6 +1,6 @@
 {
   "layered-image": {
-    "background": "$media:collection_icon",
-    "foreground": "$media:collection_icon"
+    "background": "$media:background",
+    "foreground": "$media:foreground"
   }
 }

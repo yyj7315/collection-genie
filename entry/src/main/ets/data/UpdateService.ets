@@ -76,10 +76,10 @@ export class UpdateService {
         const dialogResult = await updateManager.showUpdateDialog(context);
         return {
           checked: true,
-          updateAvailable: dialogResult === updateManager.ShowUpdateResultCode.SHOW_DIALOG_SUCCESS,
+          updateAvailable: true,
           message: dialogResult === updateManager.ShowUpdateResultCode.SHOW_DIALOG_SUCCESS
             ? '已打开应用市场更新界面'
-            : '检测到新版本，但未能打开应用市场更新界面'
+            : '检测到新版本，请前往应用市场更新'
         };
       }
       return {
@@ -121,7 +121,9 @@ export class UpdateService {
         return manifest;
       } catch (error) {
         const requestError = error as BusinessError;
-        const detail = requestError.message.length > 0 ? requestError.message : String(error);
+        const detail = typeof requestError.message === 'string' && requestError.message.length > 0
+          ? requestError.message
+          : String(error);
         throw new Error(`无法读取更新清单：${detail}`);
       }
     } finally {

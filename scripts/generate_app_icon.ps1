@@ -30,41 +30,53 @@ function Add-Star($graphics, [float]$centerX, [float]$centerY, [float]$radius, [
   $graphics.FillPolygon($brush, $points)
 }
 
-function Render-AppIcon([int]$size, [string]$outputPath) {
+function Render-AppIcon {
+  param(
+    [int]$size,
+    [string]$outputPath,
+    [ValidateSet('full', 'background', 'foreground')]
+    [string]$layer = 'full'
+  )
+
   $bitmap = [System.Drawing.Bitmap]::new(1024, 1024, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
   $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
   $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
   $graphics.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
   $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
 
-  $backgroundRect = [System.Drawing.Rectangle]::new(0, 0, 1024, 1024)
-  $background = [System.Drawing.Drawing2D.LinearGradientBrush]::new(
-    $backgroundRect,
-    (New-Color '#063B36'),
-    (New-Color '#45C99A'),
-    48
-  )
-  $graphics.FillRectangle($background, $backgroundRect)
+  if ($layer -eq 'full' -or $layer -eq 'background') {
+    $backgroundRect = [System.Drawing.Rectangle]::new(0, 0, 1024, 1024)
+    $background = [System.Drawing.Drawing2D.LinearGradientBrush]::new(
+      $backgroundRect,
+      (New-Color '#063B36'),
+      (New-Color '#45C99A'),
+      48
+    )
+    $graphics.FillRectangle($background, $backgroundRect)
 
-  foreach ($glow in @(
-    @{ X = 512; Y = 420; W = 860; H = 760; A = 62 },
-    @{ X = 220; Y = 770; W = 680; H = 380; A = 26 },
-    @{ X = 835; Y = 235; W = 430; H = 430; A = 30 }
-  )) {
-    $brush = [System.Drawing.SolidBrush]::new((New-Color '#C7FFE9' $glow.A))
-    $graphics.FillEllipse($brush, $glow.X - $glow.W / 2, $glow.Y - $glow.H / 2, $glow.W, $glow.H)
-    $brush.Dispose()
+    foreach ($glow in @(
+      @{ X = 512; Y = 420; W = 860; H = 760; A = 62 },
+      @{ X = 220; Y = 770; W = 680; H = 380; A = 26 },
+      @{ X = 835; Y = 235; W = 430; H = 430; A = 30 }
+    )) {
+      $brush = [System.Drawing.SolidBrush]::new((New-Color '#C7FFE9' $glow.A))
+      $graphics.FillEllipse($brush, $glow.X - $glow.W / 2, $glow.Y - $glow.H / 2, $glow.W, $glow.H)
+      $brush.Dispose()
+    }
+
+    $groundBrush = [System.Drawing.SolidBrush]::new((New-Color '#E9FFF7' 26))
+    $graphics.FillEllipse($groundBrush, 190, 790, 644, 170)
+    $groundBrush.Dispose()
+
+    $shadowBrush = [System.Drawing.SolidBrush]::new((New-Color '#002F29' 82))
+    $graphics.FillEllipse($shadowBrush, 304, 802, 416, 90)
+    $shadowBrush.Dispose()
+  } else {
+    $graphics.Clear([System.Drawing.Color]::Transparent)
   }
 
-  $groundBrush = [System.Drawing.SolidBrush]::new((New-Color '#E9FFF7' 26))
-  $graphics.FillEllipse($groundBrush, 190, 790, 644, 170)
-  $groundBrush.Dispose()
-
-  $shadowBrush = [System.Drawing.SolidBrush]::new((New-Color '#002F29' 82))
-  $graphics.FillEllipse($shadowBrush, 304, 802, 416, 90)
-  $shadowBrush.Dispose()
-
-  $hoodPath = [System.Drawing.Drawing2D.GraphicsPath]::new()
+  if ($layer -eq 'full' -or $layer -eq 'foreground') {
+    $hoodPath = [System.Drawing.Drawing2D.GraphicsPath]::new()
   $hoodPath.StartFigure()
   $hoodPath.AddBezier(512, 168, 365, 168, 278, 289, 278, 432)
   $hoodPath.AddBezier(278, 432, 278, 531, 328, 619, 412, 676)
@@ -177,10 +189,11 @@ function Render-AppIcon([int]$size, [string]$outputPath) {
   $graphics.DrawPath($armPen, $leftArm)
   $graphics.DrawPath($armPen, $rightArm)
 
-  $sparkleBrush = [System.Drawing.SolidBrush]::new((New-Color '#FFF3B0'))
-  Add-Star $graphics 177 446 44 $sparkleBrush
-  Add-Star $graphics 850 600 30 $sparkleBrush
-  Add-Star $graphics 735 240 23 $sparkleBrush
+    $sparkleBrush = [System.Drawing.SolidBrush]::new((New-Color '#FFF3B0'))
+    Add-Star $graphics 177 446 44 $sparkleBrush
+    Add-Star $graphics 850 600 30 $sparkleBrush
+    Add-Star $graphics 735 240 23 $sparkleBrush
+  }
 
   $resized = [System.Drawing.Bitmap]::new($size, $size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
   $resizeGraphics = [System.Drawing.Graphics]::FromImage($resized)
@@ -191,31 +204,41 @@ function Render-AppIcon([int]$size, [string]$outputPath) {
 
   $resizeGraphics.Dispose()
   $resized.Dispose()
-  $sparkleBrush.Dispose()
-  $armPen.Dispose()
-  $bookmarkBrush.Dispose()
-  $mouthPen.Dispose()
-  $blushBrush.Dispose()
-  $irisBrush.Dispose()
-  $eyeLightBrush.Dispose()
-  $eyeBrush.Dispose()
-  $faceBrush.Dispose()
-  $hairBrush.Dispose()
-  $earInnerBrush.Dispose()
-  $earBrush.Dispose()
-  $innerBrush.Dispose()
-  $hoodBrush.Dispose()
-  $hoodPath.Dispose()
-  $innerPath.Dispose()
-  $hairFringe.Dispose()
-  $leftArm.Dispose()
-  $rightArm.Dispose()
-  $background.Dispose()
+  if ($layer -eq 'full' -or $layer -eq 'foreground') {
+    $sparkleBrush.Dispose()
+    $armPen.Dispose()
+    $bookmarkBrush.Dispose()
+    $mouthPen.Dispose()
+    $blushBrush.Dispose()
+    $irisBrush.Dispose()
+    $eyeLightBrush.Dispose()
+    $eyeBrush.Dispose()
+    $faceBrush.Dispose()
+    $hairBrush.Dispose()
+    $earInnerBrush.Dispose()
+    $earBrush.Dispose()
+    $innerBrush.Dispose()
+    $hoodBrush.Dispose()
+    $hoodPath.Dispose()
+    $innerPath.Dispose()
+    $hairFringe.Dispose()
+    $leftArm.Dispose()
+    $rightArm.Dispose()
+  }
+  if ($layer -eq 'full' -or $layer -eq 'background') {
+    $background.Dispose()
+  }
   $graphics.Dispose()
   $bitmap.Dispose()
 }
 
 $workspace = Split-Path -Parent $PSScriptRoot
-Render-AppIcon 1024 (Join-Path $workspace 'AppScope\resources\base\media\collection_icon.png')
-Render-AppIcon 1024 (Join-Path $workspace 'entry\src\main\resources\base\media\collection_icon.png')
-Render-AppIcon 512 (Join-Path $workspace 'entry\src\main\resources\base\media\startIcon.png')
+foreach ($mediaDirectory in @(
+  (Join-Path $workspace 'AppScope\resources\base\media'),
+  (Join-Path $workspace 'entry\src\main\resources\base\media')
+)) {
+  Render-AppIcon 1024 (Join-Path $mediaDirectory 'collection_icon.png') 'full'
+  Render-AppIcon 1024 (Join-Path $mediaDirectory 'background.png') 'background'
+  Render-AppIcon 1024 (Join-Path $mediaDirectory 'foreground.png') 'foreground'
+}
+Render-AppIcon 512 (Join-Path $workspace 'entry\src\main\resources\base\media\startIcon.png') 'full'

@@ -1,8 +1,8 @@
 {
-  "versionName": "0.4.3",
-  "versionCode": 1000012,
-  "downloadUrl": "https://cdn.jsdelivr.net/gh/yyj7315/collection-genie@v0.4.3/artifacts/collection-genie-0.4.3.hap",
-  "sha256": "3F5307ADF47EE96D20F44399E2E3F0E6C6A1F58CA8C5FAE9C3CD155BD48220A1",
-  "releaseNotes": "增加首次启动隐私政策确认弹窗，完善剪贴板个人信息处理说明，并修复应用市场隐私审核问题。",
-  "publishedAt": "2026-11-26T22:35:00+08:00"
+  "versionName": "0.4.4",
+  "versionCode": 1000013,
+  "downloadUrl": "https://cdn.jsdelivr.net/gh/yyj7315/collection-genie@v0.4.4/artifacts/collection-genie-0.4.4.hap",
+  "sha256": "9ADD595408C81FFFC809F1C0FEF8F31F1F9748098DF805787962200102129AE1",
+  "releaseNotes": "移除自行构建的隐私弹窗，统一使用应用市场版本检查，修复归类与状态即时刷新问题，并规范分层应用图标。",
+  "publishedAt": "2026-12-01T00:05:30+08:00"
 }

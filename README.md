@@ -4,8 +4,8 @@
 
 ![收藏夹精灵应用图标](AppScope/resources/base/media/collection_icon.png)
 
-当前版本：`0.4.3`
-验证状态：0.4.3 针对 AppGallery 隐私审核意见增加首次启动隐私政策确认，并等待重新构建、上传和提交审核
+当前版本：`0.4.4`
+验证状态：0.4.4 已移除自行构建的隐私弹窗、修复版本检查与归类即时刷新问题，并规范分层应用图标，等待重新构建、上传和提交审核
 
 ## 已实现功能
 
@@ -26,7 +26,7 @@
 - 分类分布、打开数、完成数和待清理统计
 - 本地关系型数据库持久化
 - 数据库 schema v2 与增量迁移机制，新增 `categories` 表并保留既有收藏
-- 应用市场更新检测，以及自定义 HTTPS 更新清单、HAP 下载和 SHA-256 校验
+- 优先通过 AppGallery Kit 检查应用市场更新，并保留自定义 HTTPS 清单作为发布渠道不可用时的备用方式
 - 默认不联网、不登录抖音、不读取抖音私有收藏
 
 ## 真机验证结果
@@ -87,22 +87,22 @@
 
 可安装的 HAP 包：
 
-[artifacts/collection-genie-0.4.3.hap](artifacts/collection-genie-0.4.3.hap)
+[artifacts/collection-genie-0.4.4.hap](artifacts/collection-genie-0.4.4.hap)
 
 SHA-256：
 
 ```text
-3f5307adf47ee96d20f44399e2e3f0e6c6a1f58ca8c5fae9c3cd155bd48220a1
+9add595408c81fffc809f1c0fef8f31f1f9748098df805787962200102129ae1
 ```
 
 华为应用市场使用正式签名的 App Pack：
 
-[artifacts/collection-genie-0.4.3.app](artifacts/collection-genie-0.4.3.app)
+[artifacts/collection-genie-0.4.4.app](artifacts/collection-genie-0.4.4.app)
 
 SHA-256：
 
 ```text
-d739d21437574f4c06c77af6c729047e219a45dd19a558772cca94a49b7763bc
+a641c881d89339d9ac0257977a92e847802b5a34c2f68527246bfdd0d06245aa
 ```
 
 该 HAP 使用正式发布证书和发布 Profile 签名，与早期调试签名版本不能直接覆盖安装。
@@ -134,9 +134,9 @@ d739d21437574f4c06c77af6c729047e219a45dd19a558772cca94a49b7763bc
 “我的”页面可以：
 
 1. 优先调用 AppGallery Kit 检查应用市场更新。
-2. 从可配置的 HTTPS 清单地址读取 `versionName`、`versionCode`、`downloadUrl`、`sha256` 和 `releaseNotes`。
-3. 下载 HAP 并校验 SHA-256。
-4. 校验通过后打开系统安装/文件打开界面，由用户确认安装。
+2. 应用市场检查成功时直接给出结果，不再额外请求 CDN 清单。
+3. 仅在应用市场检查不可用时，从可配置的 HTTPS 清单读取版本信息。
+4. 备用渠道下载 HAP 并校验 SHA-256，校验通过后打开系统安装/文件打开界面，由用户确认安装。
 
 仓库内的 [update-manifest.json](update-manifest.json) 是清单模板和字段示例。仓库已经公开，默认通过 jsDelivr 的 `latest` 标签读取清单，发布新版本标签即可自动更新；也可以在“我的”页面替换为其他可匿名访问的 HTTPS 地址。
 
