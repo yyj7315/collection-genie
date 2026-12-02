@@ -1,8 +1,8 @@
 {
-  "versionName": "0.4.4",
-  "versionCode": 1000013,
-  "downloadUrl": "https://cdn.jsdelivr.net/gh/yyj7315/collection-genie@v0.4.4/artifacts/collection-genie-0.4.4.hap",
-  "sha256": "9ADD595408C81FFFC809F1C0FEF8F31F1F9748098DF805787962200102129AE1",
+  "versionName": "0.4.5",
+  "versionCode": 1000014,
+  "downloadUrl": "https://cdn.jsdelivr.net/gh/yyj7315/collection-genie@v0.4.5/artifacts/collection-genie-0.4.5.hap",
+  "sha256": "7FA18F1A147BDD717EBCCA21A73BA5E71DC0E9B281E570E52E22B41E4E7524A8",
   "releaseNotes": "移除自行构建的隐私弹窗，统一使用应用市场版本检查，修复归类与状态即时刷新问题，并规范分层应用图标。",
-  "publishedAt": "2026-12-01T00:05:30+08:00"
+  "publishedAt": "2026-12-02T17:40:00+08:00"
 }

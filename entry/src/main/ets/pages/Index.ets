@@ -60,13 +60,15 @@ struct Index {
   @State newCategoryName: string = '';
   @State selectedCategory: string = '全部';
   @State selectedItem: CollectionItem | null = null;
+  @State detailCategory: string = '';
+  @State detailStatus: string = '';
   @State shareNotice: string = '';
   @State shareNoticeSuccess: boolean = true;
   @State quickActionBusy: boolean = false;
   @State loading: boolean = true;
   @State bottomSafeInset: number = 40;
   @State detailUpdating: boolean = false;
-  @State currentVersion: string = '0.4.4';
+  @State currentVersion: string = '0.4.5';
   @State updateManifestUrl: string = '';
   @State updateBusy: boolean = false;
   @State updateAvailable: boolean = false;
@@ -174,7 +176,10 @@ struct Index {
     }
     this.loading = false;
     if (this.selectedItem !== null) {
-      this.selectedItem = await this.repository.findById(this.selectedItem.id);
+      const updated = await this.repository.findById(this.selectedItem.id);
+      this.selectedItem = updated;
+      this.detailCategory = updated === null ? '' : updated.category;
+      this.detailStatus = updated === null ? '' : updated.status;
     }
   }
 
@@ -188,6 +193,8 @@ struct Index {
         ? `已从${origin}收录到「${result.category}」`
         : `这条内容已经收藏过，本次记录次数已累计`;
       this.selectedItem = null;
+      this.detailCategory = '';
+      this.detailStatus = '';
     } catch (error) {
       this.shareNoticeSuccess = false;
       this.shareNotice = `${origin}收录失败：${String(error)}`;
@@ -300,9 +307,13 @@ struct Index {
   private async refreshForForeground(): Promise<void> {
     const selectedId = this.selectedItem === null ? 0 : this.selectedItem.id;
     this.selectedItem = null;
+    this.detailCategory = '';
+    this.detailStatus = '';
     await this.refreshItems();
     if (selectedId > 0) {
       this.selectedItem = await this.repository.findById(selectedId);
+      this.detailCategory = this.selectedItem === null ? '' : this.selectedItem.category;
+      this.detailStatus = this.selectedItem === null ? '' : this.selectedItem.status;
     }
   }
 
@@ -402,8 +413,12 @@ struct Index {
 
   private async reloadSelectedItem(id: number): Promise<void> {
     this.selectedItem = null;
+    this.detailCategory = '';
+    this.detailStatus = '';
     await this.refreshItems();
     this.selectedItem = await this.repository.findById(id);
+    this.detailCategory = this.selectedItem === null ? '' : this.selectedItem.category;
+    this.detailStatus = this.selectedItem === null ? '' : this.selectedItem.status;
   }
 
   private filteredItems(): CollectionItem[] {
@@ -461,11 +476,15 @@ struct Index {
   private openDetail(item: CollectionItem): void {
     this.detailDeleteArmed = false;
     this.selectedItem = item;
+    this.detailCategory = item.category;
+    this.detailStatus = item.status;
   }
 
   private closeDetail(): void {
     this.detailDeleteArmed = false;
     this.selectedItem = null;
+    this.detailCategory = '';
+    this.detailStatus = '';
   }
 
   private async openOriginal(item: CollectionItem): Promise<void> {
@@ -490,7 +509,7 @@ struct Index {
   }
 
   private async setStatus(item: CollectionItem, status: string): Promise<void> {
-    if (this.detailUpdating || item.status === status) {
+    if (this.detailUpdating || this.detailStatus === status) {
       return;
     }
     this.detailUpdating = true;
@@ -510,7 +529,7 @@ struct Index {
   }
 
   private async setCategory(item: CollectionItem, category: string): Promise<void> {
-    if (this.detailUpdating || item.category === category) {
+    if (this.detailUpdating || this.detailCategory === category) {
       return;
     }
     this.detailUpdating = true;
@@ -538,6 +557,8 @@ struct Index {
     });
     if (this.selectedItem !== null && this.selectedItem.id === updated.id) {
       this.selectedItem = updated;
+      this.detailCategory = updated.category;
+      this.detailStatus = updated.status;
     }
   }
 
@@ -1384,7 +1405,7 @@ struct Index {
         }
         .alignItems(HorizontalAlign.Start)
         Blank()
-        Text(item.status)
+        Text(this.detailStatus)
           .fontSize(12)
           .fontColor('#0B8268')
           .padding({ left: 10, right: 10, top: 6, bottom: 6 })
@@ -1438,10 +1459,10 @@ struct Index {
               ForEach(this.editableCategories, (category: string) => {
                 Text(category)
                   .fontSize(13)
-                  .fontColor(item.category === category ? '#FFFFFF' : '#52655F')
+                  .fontColor(this.detailCategory === category ? '#FFFFFF' : '#52655F')
                   .padding({ left: 12, right: 12, top: 8, bottom: 8 })
                   .margin({ right: 8, bottom: 8 })
-                  .backgroundColor(item.category === category ? this.categoryColor(category) : '#F0F5F3')
+                  .backgroundColor(this.detailCategory === category ? this.categoryColor(category) : '#F0F5F3')
                   .borderRadius(14)
                   .enabled(!this.detailUpdating)
                   .opacity(this.detailUpdating ? 0.65 : 1)
@@ -1467,9 +1488,9 @@ struct Index {
               ForEach(['未看', '在看', '已完成'], (status: string) => {
                 Text(status)
                   .fontSize(13)
-                  .fontColor(item.status === status ? '#FFFFFF' : '#52655F')
+                  .fontColor(this.detailStatus === status ? '#FFFFFF' : '#52655F')
                   .padding({ left: 14, right: 14, top: 8, bottom: 8 })
-                  .backgroundColor(item.status === status ? '#178F78' : '#F0F5F3')
+                  .backgroundColor(this.detailStatus === status ? '#178F78' : '#F0F5F3')
                   .borderRadius(14)
                   .enabled(!this.detailUpdating)
                   .opacity(this.detailUpdating ? 0.65 : 1)

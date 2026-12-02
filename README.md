@@ -4,8 +4,8 @@
 
 ![收藏夹精灵应用图标](AppScope/resources/base/media/collection_icon.png)
 
-当前版本：`0.4.4`
-验证状态：0.4.4 已移除自行构建的隐私弹窗、修复版本检查与归类即时刷新问题，并规范分层应用图标，等待重新构建、上传和提交审核
+当前版本：`0.4.5`
+验证状态：0.4.5 已完成真机回归，修复隐私弹窗、版本检查、归类与状态即时刷新问题，并规范分层应用图标，等待上传和提交审核
 
 ## 已实现功能
 
@@ -87,22 +87,22 @@
 
 可安装的 HAP 包：
 
-[artifacts/collection-genie-0.4.4.hap](artifacts/collection-genie-0.4.4.hap)
+[artifacts/collection-genie-0.4.5.hap](artifacts/collection-genie-0.4.5.hap)
 
 SHA-256：
 
 ```text
-9add595408c81fffc809f1c0fef8f31f1f9748098df805787962200102129ae1
+7fa18f1a147bdd717ebcca21a73ba5e71dc0e9b281e570e52e22b41e4e7524a8
 ```
 
 华为应用市场使用正式签名的 App Pack：
 
-[artifacts/collection-genie-0.4.4.app](artifacts/collection-genie-0.4.4.app)
+[artifacts/collection-genie-0.4.5.app](artifacts/collection-genie-0.4.5.app)
 
 SHA-256：
 
 ```text
-a641c881d89339d9ac0257977a92e847802b5a34c2f68527246bfdd0d06245aa
+b93dcbf8fe3b51653576d5536bf3e799ab465c8005a932bb42cfae51943afc8d
 ```
 
 该 HAP 使用正式发布证书和发布 Profile 签名，与早期调试签名版本不能直接覆盖安装。
