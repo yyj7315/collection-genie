@@ -414,13 +414,15 @@ struct Index {
           }
         }
       );
-      this.updateStatus = `SHA-256 校验通过，正在打开系统安装界面…`;
-      await UpdateService.openInstallUi(context, downloaded.filePath);
+      this.updateStatus = 'SHA-256 校验通过，请选择保存位置。';
+      const saved = await UpdateService.saveVerifiedPackage(context, downloaded);
       this.updateStatusSuccess = true;
-      this.updateStatus = '升级包已校验，请在系统界面确认安装。';
+      this.updateStatus = saved
+        ? '安装包已校验并保存。应用市场版本请通过应用市场更新。'
+        : '已取消保存安装包。';
     } catch (error) {
       this.updateStatusSuccess = false;
-      this.updateStatus = `升级失败：${String(error)}`;
+      this.updateStatus = `下载或保存安装包失败：${String(error)}`;
     } finally {
       this.updateBusy = false;
     }
@@ -1227,7 +1229,7 @@ struct Index {
                 .fontSize(13)
                 .lineHeight(20)
                 .fontColor('#5F706B')
-              Button(this.updateBusy ? '下载校验中…' : '下载、校验并安装')
+              Button(this.updateBusy ? '处理中…' : '下载并保存安装包')
                 .width('100%')
                 .height(42)
                 .fontSize(13)
@@ -1256,7 +1258,7 @@ struct Index {
               .borderRadius(10)
           }
 
-          Text('安装包必须来自 HTTPS 地址并通过 SHA-256 校验；最终安装仍需用户在系统界面确认。')
+          Text('应用市场负责应用更新。备用渠道支持下载、校验和保存 HAP，供开发者在电脑上安装。')
             .fontSize(11)
             .lineHeight(17)
             .fontColor('#7A8B86')

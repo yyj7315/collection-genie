@@ -4,8 +4,8 @@
 
 ![收藏夹精灵应用图标](AppScope/resources/base/media/collection_icon.png)
 
-当前版本：`0.4.6`
-0.4.6 已完成正式签名，并在华为 PLA-AL10 上验证覆盖安装、历史数据读取和链接去重。华为应用市场最近一次提交为 0.4.5。
+当前版本：`0.4.7`
+0.4.7 修复备用更新的文件保存流程。华为应用市场最近一次提交为 0.4.5。
 
 ## 已实现功能
 
@@ -87,25 +87,25 @@
 
 可安装的 HAP 包：
 
-[artifacts/collection-genie-0.4.6.hap](artifacts/collection-genie-0.4.6.hap)
+[artifacts/collection-genie-0.4.7.hap](artifacts/collection-genie-0.4.7.hap)
 
 SHA-256：
 
 ```text
-080796bc5200a45ca8df82b410019b1bd208f15835a69b3b215bc03964566628
+69a40e8fe1e795a34ed5d786852c0acf6ed8707e7b8674ff913a85574b4f8f4f
 ```
 
 华为应用市场使用正式签名的 App Pack：
 
-[artifacts/collection-genie-0.4.6.app](artifacts/collection-genie-0.4.6.app)
+[artifacts/collection-genie-0.4.7.app](artifacts/collection-genie-0.4.7.app)
 
 SHA-256：
 
 ```text
-f6094a9e8b2e37e2a33437937b0ea084e9fc30b99cdbbc4b1d64a852deaa76d4
+34ea771008aab526e270b165239a0d6a1a561cf7e4c7d4d24ccd219a410c0b2f
 ```
 
-该 HAP 使用正式发布证书和发布 Profile 签名，与早期调试签名版本不能直接覆盖安装。用于真机回归的调试签名包与正式发布包来自同一份 `0.4.6` 源码。
+该 HAP 使用正式发布证书和发布 Profile 签名，与调试签名版本不能直接覆盖安装。
 
 ## 使用方式
 
@@ -136,11 +136,11 @@ f6094a9e8b2e37e2a33437937b0ea084e9fc30b99cdbbc4b1d64a852deaa76d4
 1. 优先调用 AppGallery Kit 检查应用市场更新。
 2. 应用市场检查成功时直接给出结果，不再额外请求 CDN 清单。
 3. 仅在应用市场检查不可用时，从可配置的 HTTPS 清单读取版本信息。
-4. 备用渠道下载 HAP 并校验 SHA-256，校验通过后打开系统安装/文件打开界面，由用户确认安装。
+4. 备用渠道下载 HAP 并校验 SHA-256，校验通过后由用户通过系统文件选择器保存 HAP。
 
 仓库内的 [update-manifest.json](update-manifest.json) 是清单模板和字段示例。仓库已经公开，默认通过 jsDelivr 的 `latest` 标签读取清单，发布新版本标签即可自动更新；也可以在“我的”页面替换为其他可匿名访问的 HTTPS 地址。
 
-HarmonyOS 对普通侧载应用不允许静默安装。正式上架后应优先使用 AppGallery Kit 的官方更新弹窗；未上架版本完成下载和 SHA-256 校验后，只能打开系统提供的安装或文件打开界面，再由用户确认。
+应用市场发布的版本通过应用市场更新。用于开发调试的 HAP 可保存后在电脑上使用 DevEco Studio 或 `hdc install` 安装，覆盖安装要求签名兼容。参见[应用市场更新](https://developer.huawei.com/consumer/cn/doc/harmonyOS-guides/store-update/)和[华为设备连接器](https://developer.huawei.com/consumer/cn/doc/harmonyOS-guides/hdc/)。
 
 ## 开发与构建
 

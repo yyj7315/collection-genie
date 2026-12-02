@@ -1,8 +1,8 @@
-import { common, bundleManager, Want, wantConstant } from '@kit.AbilityKit';
+import { common, bundleManager } from '@kit.AbilityKit';
 import { updateManager } from '@kit.AppGalleryKit';
 import { url } from '@kit.ArkTS';
 import { BusinessError, request } from '@kit.BasicServicesKit';
-import { fileIo, fileUri, hash as fileHash } from '@kit.CoreFileKit';
+import { fileIo, hash as fileHash, picker } from '@kit.CoreFileKit';
 import { http } from '@kit.NetworkKit';
 import { preferences } from '@kit.ArkData';
 
@@ -213,18 +213,21 @@ export class UpdateService {
     };
   }
 
-  static async openInstallUi(context: common.UIAbilityContext, filePath: string): Promise<void> {
-    const uri = fileUri.getUriFromPath(filePath);
-    const want: Want = {
-      action: 'ohos.want.action.viewData',
-      uri: uri,
-      type: 'application/vnd.harmonyos.hap',
-      flags: wantConstant.Flags.FLAG_AUTH_READ_URI_PERMISSION,
-      parameters: {
-        'ohos.extra.param.key.fileName': filePath.split('/').pop() ?? 'collection-genie-update.hap'
-      }
-    };
-    await context.startAbility(want);
+  static async saveVerifiedPackage(context: common.UIAbilityContext, downloaded: DownloadedUpdate): Promise<boolean> {
+    const options = new picker.DocumentSaveOptions();
+    options.newFileNames = [downloaded.fileName];
+    const destinations = await new picker.DocumentViewPicker(context).save(options);
+    if (destinations.length === 0) {
+      return false;
+    }
+
+    const destination = await fileIo.open(destinations[0], fileIo.OpenMode.READ_WRITE);
+    try {
+      await fileIo.copyFile(downloaded.filePath, destination.fd);
+    } finally {
+      await fileIo.close(destination);
+    }
+    return true;
   }
 
   private static validateManifest(manifest: UpdateManifest): void {

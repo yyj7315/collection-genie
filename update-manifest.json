@@ -1,8 +1,8 @@
 {
-  "versionName": "0.4.6",
-  "versionCode": 1000015,
-  "downloadUrl": "https://cdn.jsdelivr.net/gh/yyj7315/collection-genie@v0.4.6/artifacts/collection-genie-0.4.6.hap",
-  "sha256": "080796BC5200A45CA8DF82B410019B1BD208F15835A69B3B215BC03964566628",
-  "releaseNotes": "修复同名收藏误合并、连续分享丢失、并发分享计数、原链接打开和笔记草稿被覆盖问题。来源标签修正不会重复追加，备用更新清单要求使用 HTTPS。",
-  "publishedAt": "2026-12-02T23:32:39+08:00"
+  "versionName": "0.4.7",
+  "versionCode": 1000016,
+  "downloadUrl": "https://cdn.jsdelivr.net/gh/yyj7315/collection-genie@v0.4.7/artifacts/collection-genie-0.4.7.hap",
+  "sha256": "69A40E8FE1E795A34ED5D786852C0ACF6ED8707E7B8674FF913A85574B4F8F4F",
+  "releaseNotes": "修复备用更新误打开文档应用的问题。HAP 通过 SHA-256 校验后，可用系统文件选择器保存。",
+  "publishedAt": "2026-12-03T00:16:43+08:00"
 }
