@@ -109,27 +109,36 @@ export default class EntryAbility extends UIAbility {
       ],
       error: ''
     };
-    AppStorage.setOrCreate('shareTestResult', JSON.stringify(result, null, 2));
-    AppStorage.setOrCreate('sharePayloadText', payload);
-    AppStorage.setOrCreate('shareReceived', true);
-    AppStorage.setOrCreate('pendingSharePayloadText', payload);
-    AppStorage.setOrCreate('shareSignal', Date.now());
+    this.publishResult(result);
   }
 
   private publishResult(result: ShareTestResult): void {
     AppStorage.setOrCreate('shareTestResult', JSON.stringify(result, null, 2));
 
-    const firstRecord = result.records.length > 0 ? result.records[0] : undefined;
-    const payloadText = firstRecord === undefined
-      ? ''
-      : [firstRecord.title, firstRecord.description, firstRecord.content, firstRecord.uri]
-        .filter((value: string) => value.length > 0)
-        .join('\n');
-    AppStorage.setOrCreate('sharePayloadText', payloadText);
-    AppStorage.setOrCreate('shareReceived', result.recordCount > 0);
-    if (payloadText.length > 0) {
-      AppStorage.setOrCreate('pendingSharePayloadText', payloadText);
-      AppStorage.setOrCreate('shareSignal', Date.now());
+    const payloads: string[] = [];
+    let heading: string[] = [];
+    for (const record of result.records) {
+      const fields = [record.title, record.description, record.content, record.uri]
+        .map((value: string) => value.trim())
+        .filter((value: string, index: number, values: string[]) =>
+          value.length > 0 && values.indexOf(value) === index
+        );
+      const payload = fields.join('\n');
+      if (payload.length === 0) {
+        continue;
+      }
+      if (/https?:\/\//i.test(payload)) {
+        payloads.push(heading.concat(payload).join('\n'));
+        heading = [];
+      } else {
+        heading.push(payload);
+      }
+    }
+    payloads.push(...heading);
+    if (payloads.length > 0) {
+      const pending = AppStorage.get<string[]>('pendingSharePayloads') ?? [];
+      AppStorage.setOrCreate('pendingSharePayloads', pending.concat(payloads));
+      AppStorage.setOrCreate('shareSignal', (AppStorage.get<number>('shareSignal') ?? 0) + 1);
     }
   }
 }

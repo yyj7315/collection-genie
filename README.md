@@ -4,8 +4,8 @@
 
 ![收藏夹精灵应用图标](AppScope/resources/base/media/collection_icon.png)
 
-当前版本：`0.4.5`
-验证状态：0.4.5 已完成真机回归和正式签名，并已重新提交华为应用市场预审
+当前版本：`0.4.6`
+0.4.6 已完成正式签名，并在华为 PLA-AL10 上验证覆盖安装、历史数据读取和链接去重。华为应用市场最近一次提交为 0.4.5。
 
 ## 已实现功能
 
@@ -87,25 +87,25 @@
 
 可安装的 HAP 包：
 
-[artifacts/collection-genie-0.4.5.hap](artifacts/collection-genie-0.4.5.hap)
+[artifacts/collection-genie-0.4.6.hap](artifacts/collection-genie-0.4.6.hap)
 
 SHA-256：
 
 ```text
-7fa18f1a147bdd717ebcca21a73ba5e71dc0e9b281e570e52e22b41e4e7524a8
+080796bc5200a45ca8df82b410019b1bd208f15835a69b3b215bc03964566628
 ```
 
 华为应用市场使用正式签名的 App Pack：
 
-[artifacts/collection-genie-0.4.5.app](artifacts/collection-genie-0.4.5.app)
+[artifacts/collection-genie-0.4.6.app](artifacts/collection-genie-0.4.6.app)
 
 SHA-256：
 
 ```text
-b93dcbf8fe3b51653576d5536bf3e799ab465c8005a932bb42cfae51943afc8d
+f6094a9e8b2e37e2a33437937b0ea084e9fc30b99cdbbc4b1d64a852deaa76d4
 ```
 
-该 HAP 使用正式发布证书和发布 Profile 签名，与早期调试签名版本不能直接覆盖安装。用于真机回归的调试签名包与正式上架包来自同一份 `0.4.5` 源码。
+该 HAP 使用正式发布证书和发布 Profile 签名，与早期调试签名版本不能直接覆盖安装。用于真机回归的调试签名包与正式发布包来自同一份 `0.4.6` 源码。
 
 ## 使用方式
 

@@ -101,6 +101,7 @@ export class CollectionRepository {
   private static instance: CollectionRepository | null = null;
   private store: relationalStore.RdbStore | null = null;
   private initialized: boolean = false;
+  private pendingShareWrite: Promise<void> = Promise.resolve();
 
   static getInstance(): CollectionRepository {
     if (CollectionRepository.instance === null) {
@@ -179,25 +180,31 @@ export class CollectionRepository {
   }
 
   async addFromShare(payload: string): Promise<AddCollectionResult> {
+    const operation = this.pendingShareWrite.then(() => this.storeShare(payload));
+    this.pendingShareWrite = operation.then(() => {}, () => {});
+    return operation;
+  }
+
+  private async storeShare(payload: string): Promise<AddCollectionResult> {
     const parsed = this.parseShare(payload);
-    let existing = await this.findByCanonicalUrl(parsed.canonicalUrl);
-    if (existing === null) {
-      existing = await this.findBySourceAndTitle(parsed.source, parsed.title);
-    }
+    const existing = parsed.originalUrl.length > 0
+      ? await this.findByCanonicalUrl(parsed.canonicalUrl)
+      : await this.findTextBySourceAndTitle(parsed.source, parsed.title);
     if (existing !== null) {
-      const values: relationalStore.ValuesBucket = {
-        'share_count': existing.share_count + 1,
-        'title': existing.title.length > 0 ? existing.title : parsed.title,
-        'summary': existing.summary.length > 0 ? existing.summary : parsed.summary
-      };
-      const predicates = new relationalStore.RdbPredicates(TABLE_NAME);
-      predicates.equalTo('id', existing.id);
-      await this.requireStore().update(values, predicates);
-      existing.share_count += 1;
+      const replacePlaceholder = existing.title === '未命名收藏' && parsed.title !== '未命名收藏';
+      await this.requireStore().executeSql(
+        'UPDATE collections SET share_count = share_count + 1, title = ?, summary = ? WHERE id = ?',
+        [replacePlaceholder ? parsed.title : existing.title,
+          replacePlaceholder ? parsed.summary : existing.summary, existing.id]
+      );
+      const updated = await this.findById(existing.id);
+      if (updated === null) {
+        throw new Error('更新收藏后未能读取记录。');
+      }
       return {
         created: false,
-        category: existing.category,
-        item: existing
+        category: updated.category,
+        item: updated
       };
     }
 
@@ -368,7 +375,7 @@ export class CollectionRepository {
 
   private async findByCanonicalUrl(url: string): Promise<CollectionItem | null> {
     const resultSet = await this.requireStore().querySql(
-      'SELECT * FROM collections WHERE canonical_url = ? LIMIT 1',
+      'SELECT * FROM collections WHERE canonical_url = ? AND original_url <> \'\' ORDER BY id ASC LIMIT 1',
       [url]
     );
     let item: CollectionItem | null = null;
@@ -379,13 +386,13 @@ export class CollectionRepository {
     return item;
   }
 
-  private async findBySourceAndTitle(source: string, title: string): Promise<CollectionItem | null> {
+  private async findTextBySourceAndTitle(source: string, title: string): Promise<CollectionItem | null> {
     const normalizedTitle = title.trim();
     if (normalizedTitle.length === 0) {
       return null;
     }
     const resultSet = await this.requireStore().querySql(
-      'SELECT * FROM collections WHERE source = ? AND title = ? LIMIT 1',
+      'SELECT * FROM collections WHERE source = ? AND title = ? AND original_url = \'\' ORDER BY id ASC LIMIT 1',
       [source, normalizedTitle]
     );
     let item: CollectionItem | null = null;
@@ -432,12 +439,12 @@ export class CollectionRepository {
       const currentCanonicalUrl = resultSet.getString(resultSet.getColumnIndex('canonical_url'));
       const currentTags = resultSet.getString(resultSet.getColumnIndex('tags'));
       const detectedSource = this.detectSource(originalUrl, '');
-      if (detectedSource.length === 0) {
+      if (originalUrl.length === 0) {
         continue;
       }
       const sourceItemId = this.extractSourceItemId(originalUrl, detectedSource);
       const canonicalUrl = this.toCanonicalUrl(originalUrl, detectedSource, sourceItemId);
-      const tags = this.replacePlatformTag(currentTags, detectedSource);
+      const tags = this.replacePlatformTag(currentTags, currentSource, detectedSource);
       if (currentSource !== detectedSource ||
         currentSourceItemId !== sourceItemId ||
         currentCanonicalUrl !== canonicalUrl ||
@@ -728,12 +735,16 @@ export class CollectionRepository {
 
   private toCanonicalUrl(url: string, source: string, sourceItemId: string): string {
     if (source === '抖音精选' && sourceItemId.length > 0) {
+      const pathType = url.match(/https?:\/\/[^/?#]+\/(video|note|slides)\/\d+/i);
+      if (pathType !== null) {
+        return `https://www.douyin.com/${pathType[1].toLowerCase()}/${sourceItemId}`;
+      }
       return `https://www.douyin.com/video/${sourceItemId}`;
     }
     if (source === '哔哩哔哩' && sourceItemId.length > 0) {
       return `https://www.bilibili.com/video/${sourceItemId}`;
     }
-    return url.split('#')[0];
+    return url;
   }
 
   private classify(text: string): string {
@@ -761,7 +772,7 @@ export class CollectionRepository {
     return '待整理';
   }
 
-  private replacePlatformTag(tags: string, source: string): string {
+  private replacePlatformTag(tags: string, previousSource: string, source: string): string {
     const platformTags = [
       '抖音精选', '哔哩哔哩', '小红书', '快手', '微博', '知乎', '今日头条',
       '西瓜视频', '好看视频', '百家号', '网易云音乐', 'QQ音乐', '优酷', '爱奇艺',
@@ -770,7 +781,7 @@ export class CollectionRepository {
       'Instagram', 'TikTok', 'Facebook', 'Pinterest', 'Twitch', 'Spotify', '其他来源'
     ];
     const parts = tags.split('|').filter((value: string) =>
-      value.length > 0 && !platformTags.includes(value)
+      value.length > 0 && value !== previousSource && value !== source && !platformTags.includes(value)
     );
     parts.push(source);
     return parts.join('|');

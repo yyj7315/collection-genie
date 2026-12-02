@@ -1,5 +1,6 @@
 import { common, bundleManager, Want, wantConstant } from '@kit.AbilityKit';
 import { updateManager } from '@kit.AppGalleryKit';
+import { url } from '@kit.ArkTS';
 import { BusinessError, request } from '@kit.BasicServicesKit';
 import { fileIo, fileUri, hash as fileHash } from '@kit.CoreFileKit';
 import { http } from '@kit.NetworkKit';
@@ -64,8 +65,12 @@ export class UpdateService {
   }
 
   static async saveManifestUrl(context: common.UIAbilityContext, value: string): Promise<void> {
+    const address = value.trim();
+    if (address.length > 0 && !UpdateService.isHttpsUrl(address)) {
+      throw new Error('更新清单地址必须使用 HTTPS。');
+    }
     const store = await preferences.getPreferences(context, PREFS_NAME);
-    await store.put(MANIFEST_URL_KEY, value.trim());
+    await store.put(MANIFEST_URL_KEY, address);
     await store.flush();
   }
 
@@ -97,17 +102,19 @@ export class UpdateService {
   }
 
   static async fetchManifest(manifestUrl: string): Promise<UpdateManifest> {
-    if (manifestUrl.trim().length === 0) {
-      throw new Error('请先配置更新清单地址。');
+    const address = manifestUrl.trim() || DEFAULT_UPDATE_MANIFEST_URL;
+    if (!UpdateService.isHttpsUrl(address)) {
+      throw new Error('更新清单地址必须使用 HTTPS。');
     }
     const client = http.createHttp();
     try {
       try {
-        const response = await client.request(manifestUrl, {
+        const response = await client.request(address, {
           method: http.RequestMethod.GET,
           expectDataType: http.HttpDataType.STRING,
           connectTimeout: 10000,
           readTimeout: 10000,
+          maxRedirects: 0,
           header: {
             'Accept': 'application/json',
             'Cache-Control': 'no-cache'
@@ -151,7 +158,7 @@ export class UpdateService {
     if (!fileIo.accessSync(directory)) {
       fileIo.mkdirSync(directory, true);
     }
-    const fileName = UpdateService.fileNameFromUrl(manifest.downloadUrl, manifest.versionName);
+    const fileName = 'collection-genie-update.hap';
     const filePath = `${directory}/${fileName}`;
     if (fileIo.accessSync(filePath)) {
       fileIo.unlinkSync(filePath);
@@ -224,22 +231,26 @@ export class UpdateService {
     if (
       !manifest ||
       typeof manifest.versionName !== 'string' ||
-      typeof manifest.versionCode !== 'number' ||
+      !Number.isSafeInteger(manifest.versionCode) ||
+      manifest.versionCode <= 0 ||
       typeof manifest.downloadUrl !== 'string' ||
-      !manifest.downloadUrl.startsWith('https://') ||
+      !UpdateService.isHttpsUrl(manifest.downloadUrl) ||
       typeof manifest.sha256 !== 'string' ||
-      manifest.sha256.length !== 64
+      !/^[a-f0-9]{64}$/i.test(manifest.sha256) ||
+      typeof manifest.releaseNotes !== 'string' ||
+      typeof manifest.publishedAt !== 'string'
     ) {
       throw new Error('更新清单字段不完整，已停止升级。');
     }
   }
 
-  private static fileNameFromUrl(url: string, versionName: string): string {
-    const cleanUrl = url.split('?')[0];
-    const detected = cleanUrl.substring(cleanUrl.lastIndexOf('/') + 1);
-    return detected.endsWith('.hap')
-      ? detected
-      : `collection-genie-${versionName}.hap`;
+  private static isHttpsUrl(value: string): boolean {
+    try {
+      const address = url.URL.parseURL(value);
+      return address.protocol === 'https:' && address.hostname.length > 0;
+    } catch (error) {
+      return false;
+    }
   }
 
   private static compareVersionName(left: string, right: string): number {

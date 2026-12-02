@@ -44,8 +44,7 @@ struct MetricCardView {
 struct Index {
   private repository: CollectionRepository = CollectionRepository.getInstance();
   private initialized: boolean = false;
-  private lastConsumedShareSignal: number = 0;
-  private detailDeleteArmed: boolean = false;
+  private drainingShares: boolean = false;
 
   @StorageLink('shareSignal')
   @Watch('onShareSignalChanged')
@@ -62,13 +61,15 @@ struct Index {
   @State selectedItem: CollectionItem | null = null;
   @State detailCategory: string = '';
   @State detailStatus: string = '';
+  @State detailNotesDraft: string = '';
   @State shareNotice: string = '';
   @State shareNoticeSuccess: boolean = true;
   @State quickActionBusy: boolean = false;
   @State loading: boolean = true;
   @State bottomSafeInset: number = 40;
   @State detailUpdating: boolean = false;
-  @State currentVersion: string = '0.4.5';
+  @State detailDeleteArmed: boolean = false;
+  @State currentVersion: string = '未知';
   @State updateManifestUrl: string = '';
   @State updateBusy: boolean = false;
   @State updateAvailable: boolean = false;
@@ -150,17 +151,22 @@ struct Index {
   }
 
   private async consumePendingShare(): Promise<void> {
-    const signal = AppStorage.get<number>('shareSignal') ?? 0;
-    if (signal <= this.lastConsumedShareSignal) {
+    if (this.drainingShares) {
       return;
     }
-    this.lastConsumedShareSignal = signal;
-    const payload = AppStorage.get<string>('pendingSharePayloadText') ?? '';
-    if (payload.length === 0) {
-      return;
+    this.drainingShares = true;
+    try {
+      let pending = AppStorage.get<string[]>('pendingSharePayloads') ?? [];
+      while (pending.length > 0) {
+        if (!await this.savePayload(pending[0], '分享内容')) {
+          return;
+        }
+        pending = (AppStorage.get<string[]>('pendingSharePayloads') ?? []).slice(1);
+        AppStorage.setOrCreate('pendingSharePayloads', pending);
+      }
+    } finally {
+      this.drainingShares = false;
     }
-    AppStorage.setOrCreate('pendingSharePayloadText', '');
-    await this.savePayload(payload, '分享内容');
   }
 
   private async refreshItems(): Promise<void> {
@@ -176,29 +182,42 @@ struct Index {
     }
     this.loading = false;
     if (this.selectedItem !== null) {
-      const updated = await this.repository.findById(this.selectedItem.id);
-      this.selectedItem = updated;
-      this.detailCategory = updated === null ? '' : updated.category;
-      this.detailStatus = updated === null ? '' : updated.status;
+      const selectedId = this.selectedItem.id;
+      const updated = await this.repository.findById(selectedId);
+      if (this.selectedItem !== null && this.selectedItem.id === selectedId) {
+        if (updated === null) {
+          this.closeDetail();
+        } else {
+          this.selectedItem = updated;
+          this.detailCategory = updated.category;
+          this.detailStatus = updated.status;
+        }
+      }
     }
   }
 
-  private async savePayload(payload: string, origin: string): Promise<void> {
+  private async savePayload(payload: string, origin: string): Promise<boolean> {
+    let result: AddCollectionResult;
     try {
-      const result: AddCollectionResult = await this.repository.addFromShare(payload);
+      result = await this.repository.addFromShare(payload);
+    } catch (error) {
+      this.shareNoticeSuccess = false;
+      this.shareNotice = `${origin}收录失败：${String(error)}`;
+      return false;
+    }
+    this.closeDetail();
+    this.activeTab = 1;
+    try {
       await this.refreshItems();
-      this.activeTab = 1;
       this.shareNoticeSuccess = true;
       this.shareNotice = result.created
         ? `已从${origin}收录到「${result.category}」`
         : `这条内容已经收藏过，本次记录次数已累计`;
-      this.selectedItem = null;
-      this.detailCategory = '';
-      this.detailStatus = '';
     } catch (error) {
       this.shareNoticeSuccess = false;
-      this.shareNotice = `${origin}收录失败：${String(error)}`;
+      this.shareNotice = `收藏已保存，列表暂未刷新：${String(error)}`;
     }
+    return true;
   }
 
   private async collectFromClipboard(): Promise<void> {
@@ -305,15 +324,11 @@ struct Index {
   }
 
   private async refreshForForeground(): Promise<void> {
-    const selectedId = this.selectedItem === null ? 0 : this.selectedItem.id;
-    this.selectedItem = null;
-    this.detailCategory = '';
-    this.detailStatus = '';
-    await this.refreshItems();
-    if (selectedId > 0) {
-      this.selectedItem = await this.repository.findById(selectedId);
-      this.detailCategory = this.selectedItem === null ? '' : this.selectedItem.category;
-      this.detailStatus = this.selectedItem === null ? '' : this.selectedItem.status;
+    try {
+      await this.refreshItems();
+    } catch (error) {
+      this.shareNoticeSuccess = false;
+      this.shareNotice = `列表刷新失败：${String(error)}`;
     }
   }
 
@@ -411,16 +426,6 @@ struct Index {
     }
   }
 
-  private async reloadSelectedItem(id: number): Promise<void> {
-    this.selectedItem = null;
-    this.detailCategory = '';
-    this.detailStatus = '';
-    await this.refreshItems();
-    this.selectedItem = await this.repository.findById(id);
-    this.detailCategory = this.selectedItem === null ? '' : this.selectedItem.category;
-    this.detailStatus = this.selectedItem === null ? '' : this.selectedItem.status;
-  }
-
   private filteredItems(): CollectionItem[] {
     const keyword = this.searchText.trim().toLowerCase();
     return this.items.filter((item: CollectionItem) => {
@@ -473,11 +478,16 @@ struct Index {
     return pool[Math.floor(Date.now() / 60000) % pool.length];
   }
 
-  private openDetail(item: CollectionItem): void {
+  private openDetail(id: number): void {
+    const item = this.items.find((candidate: CollectionItem) => candidate.id === id);
+    if (item === undefined) {
+      return;
+    }
     this.detailDeleteArmed = false;
     this.selectedItem = item;
     this.detailCategory = item.category;
     this.detailStatus = item.status;
+    this.detailNotesDraft = item.notes;
   }
 
   private closeDetail(): void {
@@ -485,12 +495,13 @@ struct Index {
     this.selectedItem = null;
     this.detailCategory = '';
     this.detailStatus = '';
+    this.detailNotesDraft = '';
   }
 
   private async openOriginal(item: CollectionItem): Promise<void> {
     try {
       const context = getContext(this) as common.UIAbilityContext;
-      await context.openLink(item.canonical_url);
+      await context.openLink(item.original_url);
       await this.repository.recordOpen(item.id);
       await this.refreshItems();
     } catch (error) {
@@ -563,9 +574,22 @@ struct Index {
   }
 
   private async saveNotes(item: CollectionItem): Promise<void> {
-    await this.repository.updateNotes(item.id, item.notes);
-    promptAction.showToast({ message: '笔记已保存' });
-    await this.reloadSelectedItem(item.id);
+    if (this.detailUpdating) {
+      return;
+    }
+    this.detailUpdating = true;
+    try {
+      await this.repository.updateNotes(item.id, this.detailNotesDraft);
+      const updated = await this.repository.findById(item.id);
+      if (updated !== null) {
+        this.applyItemUpdate(updated);
+        promptAction.showToast({ message: '笔记已保存' });
+      }
+    } catch (error) {
+      promptAction.showToast({ message: `保存笔记失败：${String(error)}` });
+    } finally {
+      this.detailUpdating = false;
+    }
   }
 
   private async deleteCurrent(): Promise<void> {
@@ -632,6 +656,13 @@ struct Index {
       default:
         return '收';
     }
+  }
+
+  private collectionCardKey(item: CollectionItem): string {
+    return JSON.stringify([
+      item.id.toString(), item.title, item.category, item.source, item.status,
+      item.share_count.toString(), item.open_count.toString(), item.last_opened_time.toString()
+    ]);
   }
 
   @Builder
@@ -723,7 +754,7 @@ struct Index {
     .backgroundColor('#FFFFFF')
     .borderRadius(17)
     .onClick(() => {
-      this.openDetail(item);
+      this.openDetail(item.id);
     })
   }
 
@@ -903,7 +934,7 @@ struct Index {
 
           ForEach(this.recentItems(), (item: CollectionItem) => {
             this.CollectionCard(item, true)
-          }, (item: CollectionItem) => item.id.toString())
+          }, (item: CollectionItem) => this.collectionCardKey(item))
         }
         .width('100%')
         .alignItems(HorizontalAlign.Start)
@@ -1012,7 +1043,7 @@ struct Index {
           } else {
             ForEach(this.filteredItems(), (item: CollectionItem) => {
               this.CollectionCard(item)
-            }, (item: CollectionItem) => item.id.toString())
+            }, (item: CollectionItem) => this.collectionCardKey(item))
           }
         }
         .padding({ left: 16, right: 16, bottom: 18 })
@@ -1436,6 +1467,7 @@ struct Index {
               .height(44)
               .backgroundColor('#168F77')
               .fontColor('#FFFFFF')
+              .enabled(item.original_url.length > 0)
               .onClick(() => {
                 this.openOriginal(item);
               })
@@ -1444,6 +1476,7 @@ struct Index {
               .height(44)
               .backgroundColor('#E5F1ED')
               .fontColor('#126B59')
+              .enabled(item.original_url.length > 0)
               .onClick(() => {
                 this.copyLink(item);
               })
@@ -1512,18 +1545,19 @@ struct Index {
               .fontSize(16)
               .fontWeight(FontWeight.Bold)
               .fontColor('#2C4841')
-            TextArea({ text: item.notes, placeholder: '记下为什么收藏，下次就不用重新判断。' })
+            TextArea({ text: this.detailNotesDraft, placeholder: '记下为什么收藏，下次就不用重新判断。' })
               .height(110)
               .fontSize(14)
               .backgroundColor('#F4F7F6')
               .borderRadius(12)
               .onChange((value: string) => {
-                item.notes = value;
+                this.detailNotesDraft = value;
               })
             Button('保存笔记')
               .height(40)
               .backgroundColor('#E5F1ED')
               .fontColor('#126B59')
+              .enabled(!this.detailUpdating)
               .onClick(() => {
                 this.saveNotes(item);
               })
