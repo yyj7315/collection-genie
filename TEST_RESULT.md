@@ -269,7 +269,7 @@
 | 正式签名 | 旧发布密钥库在本机遗失，重新生成 EC secp384r1 密钥库与 CSR，申请发布证书 `Collection-Genie-Release-2`，创建发布 Profile `Collection-Genie-Release-Profile-2`（`type=release`、`app_gallery`、包名 `com.yongjie.collectiongenie`） |
 | 签名配置 | `signingConfigs` 不提交到仓库；构建时在 ASCII 临时副本写入签名配置，密码由构建工具校验格式，最终用 `hap-sign-tool sign-app` 本地签名并 `app_packing_tool --mode app` 打 App Pack |
 | Release HAP | `artifacts/collection-genie-0.4.8.hap`，605174 字节，SHA-256 `966D45C7814592D94268A073BEC3673CB5E1E64A76B9072E3274A175BD145F45`，`verify-app` 摘要、权限签名与证书链校验通过 |
-| Release App Pack | `artifacts/collection-genie-0.4.8.app`，439452 字节，SHA-256 `7C5AE4C19207A7A4C2090DAE6EBD8D5BD00EAE92D4BAC46078B12265D3BA2165`，按 hvigor `assembleApp` 标准结构封装：`entry-default.hap`（已签名 HAP）+ `pack.info`（0.4.8 / 1000017）+ `pac.json` |
+| Release App Pack | `artifacts/collection-genie-0.4.8.app`，454282 字节，SHA-256 `4C4CECFFA28B12E7ADB876E87CDD5F8C4EEA505D40DD464542A9F36911A9C50F`，标准 App Pack 结构（`pac.json` + `pack.info` + `entry-default.hap`）：内嵌 HAP 为已签名版 `966D45C7…`，外层 App Pack 也已用 `hap-sign-tool sign-app` 签名，`verify-app` 校验通过
 | 备用更新清单 | `update-manifest.json` 更新为 0.4.8 / 1000017 及新 HAP 散列，下载地址指向 `@v0.4.8` |
 | 真机回归 | 未执行（本机未连接 HarmonyOS 设备）；0.4.8 仅改动归类/状态刷新路径和图标资源，未触及分享接收、数据库和更新模块 |
 | 应用市场 | 重新上传 App Pack，版本信息填 0.4.8，APP 核准信息由「服务器不在中国大陆」改为「您的APP为单机APP」 |

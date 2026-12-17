@@ -102,7 +102,7 @@ SHA-256：
 SHA-256：
 
 ```text
-7c5ae4c19207a7a4c2090dae6ebd8d5bd00eae92d4bac46078b12265d3ba2165
+4c4cecffa28b12e7adb876e87cdd5f8c4eea505d40dd464542a9f36911a9c50f
 ```
 
 该 HAP 使用正式发布证书和发布 Profile 签名，与调试签名版本不能直接覆盖安装。
