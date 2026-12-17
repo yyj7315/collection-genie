@@ -255,3 +255,23 @@
 | 发布包 | Release HAP 和 App Pack 均通过签名校验。 |
 
 应用市场负责在架版本的更新。备用渠道提供经过校验的 HAP 保存能力，可用于电脑端安装兼容签名的包。
+
+
+## 15. 0.4.8 重新提审准备（2026-12-17）
+
+华为应用市场 0.4.5 被驳回的两类原因：APP 核准（备案）信息勾选错误，以及 0.4.5 之后 0.4.6、0.4.7 只构建未上传（在架仍为 0.4.5 待修改）。本次以 0.4.8 重新构建并提交。
+
+| 项目 | 结果 |
+|---|---|
+| 版本 | `versionName=0.4.8`，`versionCode=1000017`，设备类型仅 `phone`，API 26 |
+| 功能修复 | 详情页修改归类或状态后统一 `refreshItems()` 回填列表、分类计数、详情徽标，避免局部刷新遗漏 |
+| 图标资源 | 重新生成并压缩分层图标，前景图 1024×1024 带透明通道，背景不透明，`startIcon` 512×512 |
+| 正式签名 | 旧发布密钥库在本机遗失，重新生成 EC secp384r1 密钥库与 CSR，申请发布证书 `Collection-Genie-Release-2`，创建发布 Profile `Collection-Genie-Release-Profile-2`（`type=release`、`app_gallery`、包名 `com.yongjie.collectiongenie`） |
+| 签名配置 | `signingConfigs` 不提交到仓库；构建时在 ASCII 临时副本写入签名配置，密码由构建工具校验格式，最终用 `hap-sign-tool sign-app` 本地签名并 `app_packing_tool --mode app` 打 App Pack |
+| Release HAP | `artifacts/collection-genie-0.4.8.hap`，605174 字节，SHA-256 `966D45C7814592D94268A073BEC3673CB5E1E64A76B9072E3274A175BD145F45`，`verify-app` 摘要、权限签名与证书链校验通过 |
+| Release App Pack | `artifacts/collection-genie-0.4.8.app`，440800 字节，SHA-256 `192769048684D988D751008B6CA147E961C1064022B8C689A3A01A50A7A89252`，内含 HAP 与 `pack.info`（0.4.8 / 1000017） |
+| 备用更新清单 | `update-manifest.json` 更新为 0.4.8 / 1000017 及新 HAP 散列，下载地址指向 `@v0.4.8` |
+| 真机回归 | 未执行（本机未连接 HarmonyOS 设备）；0.4.8 仅改动归类/状态刷新路径和图标资源，未触及分享接收、数据库和更新模块 |
+| 应用市场 | 重新上传 App Pack，版本信息填 0.4.8，APP 核准信息由「服务器不在中国大陆」改为「您的APP为单机APP」 |
+
+说明：本应用无账号、不收集上传任何数据，所有收藏仅保存在设备本地，联网只用于应用市场更新检查和可选的备用更新清单，符合单机应用定义；原勾选的「APP 服务器不在中国大陆」仅适用于境外主体且服务在境外的应用。

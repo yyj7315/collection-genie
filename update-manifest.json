@@ -1,8 +1,8 @@
 {
-  "versionName": "0.4.7",
-  "versionCode": 1000016,
-  "downloadUrl": "https://cdn.jsdelivr.net/gh/yyj7315/collection-genie@v0.4.7/artifacts/collection-genie-0.4.7.hap",
-  "sha256": "69A40E8FE1E795A34ED5D786852C0ACF6ED8707E7B8674FF913A85574B4F8F4F",
-  "releaseNotes": "修复备用更新误打开文档应用的问题。HAP 通过 SHA-256 校验后，可用系统文件选择器保存。",
-  "publishedAt": "2026-12-03T00:16:43+08:00"
+  "versionName": "0.4.8",
+  "versionCode": 1000017,
+  "downloadUrl": "https://cdn.jsdelivr.net/gh/yyj7315/collection-genie@v0.4.8/artifacts/collection-genie-0.4.8.hap",
+  "sha256": "966D45C7814592D94268A073BEC3673CB5E1E64A76B9072E3274A175BD145F45",
+  "releaseNotes": "修复归类与状态修改后列表和详情刷新不同步的问题，优化分层图标资源体积。",
+  "publishedAt": "2026-12-17T22:04:30+08:00"
 }

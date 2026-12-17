@@ -528,10 +528,7 @@ struct Index {
     this.detailUpdating = true;
     try {
       await this.repository.updateStatus(item.id, status);
-      const updated = await this.repository.findById(item.id);
-      if (updated !== null) {
-        this.applyItemUpdate(updated);
-      }
+      await this.refreshItems();
       promptAction.showToast({ message: `状态已更新为「${status}」` });
     } catch (error) {
       await this.refreshItems();
@@ -548,13 +545,7 @@ struct Index {
     this.detailUpdating = true;
     try {
       await this.repository.updateCategory(item.id, category);
-      const updated = await this.repository.findById(item.id);
-      if (updated !== null) {
-        this.applyItemUpdate(updated);
-      }
-      if (this.selectedCategory !== '全部') {
-        this.selectedCategory = category;
-      }
+      await this.refreshItems();
       promptAction.showToast({ message: `已归类到「${category}」` });
     } catch (error) {
       await this.refreshItems();

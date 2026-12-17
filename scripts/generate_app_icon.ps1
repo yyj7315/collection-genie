@@ -195,7 +195,12 @@ function Render-AppIcon {
     Add-Star $graphics 735 240 23 $sparkleBrush
   }
 
-  $resized = [System.Drawing.Bitmap]::new($size, $size, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+  $outputFormat = if ($layer -eq 'foreground') {
+    [System.Drawing.Imaging.PixelFormat]::Format32bppArgb
+  } else {
+    [System.Drawing.Imaging.PixelFormat]::Format24bppRgb
+  }
+  $resized = [System.Drawing.Bitmap]::new($size, $size, $outputFormat)
   $resizeGraphics = [System.Drawing.Graphics]::FromImage($resized)
   $resizeGraphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
   $resizeGraphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
