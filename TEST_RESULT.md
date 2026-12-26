@@ -280,3 +280,18 @@
 - `collection-genie-0.4.8.app` 上传成功，开发者中心显示合法性「已达标」，SHA-256 与本地一致（`4C4CECFF…C50F`）。
 - 0.4.8 首次提交进入审核后，为修正 APP 核准信息先撤销审核；在版本信息「备案信息」区域将 APP 类型信息改为「您的APP为单机APP」，保存成功并刷新页面确认已持久化。
 - 随后重新执行智能预检（预检通过），再次提交审核，当前状态为「0.4.8 预审中」（预审通常 30–40 分钟，之后自动进入应用市场审核）。
+
+## 16. 0.4.9 视觉改版与图标更新（2026-12-26）
+
+按 Ardot 设计稿（https://ardot.tencent.com/file/761549803131877）重做五个页面，并替换为「星芒精灵-收藏夹版」图标。
+
+| 项目 | 结果 |
+|---|---|
+| 版本 | `versionName=0.4.9`，`versionCode=1000018`，设备类型 `phone`，API 26 |
+| 图标资源 | 来源 `D:/workbuddy/2026-12-21-23-13-06/icons/03-星芒精灵-收藏夹版-1024.png`；脚本 `scripts/generate_app_icon.py` 生成 `collection_icon.png`、`background.png`（不透明底）、`foreground.png`（1024 透明前景）、`startIcon.png`，并同步到 `AppScope` 与 `entry` 资源目录 |
+| 页面改造 | `Index.ets` 按 Ardot 设计稿改为 #F2F7F4 底 / #0E8A6B 主色 / 白色圆角卡片，底部改为胶囊导航（首页、内容库、统计、我的），新增圆角搜索框、筛选标签、分类进度条、归类与状态胶囊、内容详情页等视觉；`SelectionMenuPanel.ets` 同步新配色；新增 `nav_home / nav_library / nav_stats / nav_profile / ic_search / ic_chevron_down / ic_qr / ic_play / ic_link / ic_back / ic_bulb` 等 SVG 资源 |
+| Release HAP | `artifacts/collection-genie-0.4.9.hap`，771673 字节，SHA-256 `19F51B0C18907D8119A99DFB4A6AF102A6681E7164DDA9920CE73B110953CF69`，`verify-app` 摘要、权限签名与证书链校验通过 |
+| Release App Pack | `artifacts/collection-genie-0.4.9.app`，636277 字节，SHA-256 `7924C8DFC3DF57887DEFA910A192F0ACEA75D08CC21F4D1BAFDA7154B62FF76B`，结构为 `pac.json` + `pack.info` + `entry-default.hap`，内嵌 HAP 与已签名版一致（`19F51B0C…CF69`），外层已签名并 `verify-app` 校验通过 |
+| 构建说明 | 工具链位于含中文路径的 `.toolchains` 下，hvigor/restool 需通过 ASCII 目录联接（`D:/cg-clt`）调用；源码复制到 ASCII 路径 `/d/cg-build-049` 构建，再在 ASCII 目录用 `hap-sign-tool sign-app` 签名并用 `zip` 重新组装 App Pack |
+| 真机回归 | 未执行（本机未连接 HarmonyOS 设备）；本版仅改动图标、页面视觉与导航样式，未触及分享接收、数据库和更新逻辑 |
+| 备用更新清单 | `update-manifest.json` 更新为 0.4.9 / 1000018 及新 HAP 散列，下载地址指向 `@v0.4.9`（需先推送 tag 与产物） |

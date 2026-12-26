@@ -17,10 +17,10 @@ struct SelectionMenuPanel {
         Text('收藏夹精灵')
           .fontSize(13)
           .fontWeight(FontWeight.Bold)
-          .fontColor('#173B34')
+          .fontColor('#172621')
         Text(this.previewText().length > 0 ? this.previewText() : '收藏选中的内容')
           .fontSize(11)
-          .fontColor('#6B7C77')
+          .fontColor('#5F7169')
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .width('100%')
@@ -31,7 +31,8 @@ struct SelectionMenuPanel {
       Button('收藏')
         .height(38)
         .fontSize(13)
-        .backgroundColor('#168F77')
+        .fontWeight(FontWeight.Medium)
+        .backgroundColor('#0E8A6B')
         .fontColor('#FFFFFF')
         .onClick(() => {
           emitter.emit(SELECTION_COLLECT_EVENT);
@@ -40,8 +41,8 @@ struct SelectionMenuPanel {
     .width('100%')
     .height('100%')
     .padding({ left: 14, right: 12, top: 8, bottom: 8 })
-    .backgroundColor('#FBFDFC')
-    .border({ width: 1, color: '#DDE8E4' })
+    .backgroundColor('#FFFFFF')
+    .border({ width: 1, color: '#E4ECE8' })
     .borderRadius(16)
   }
 }
