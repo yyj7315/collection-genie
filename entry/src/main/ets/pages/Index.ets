@@ -61,6 +61,7 @@ struct Index {
   @State searchText: string = '';
   @State newCategoryName: string = '';
   @State selectedCategory: string = '全部';
+  @State newestFirst: boolean = true;
   @State selectedItem: CollectionItem | null = null;
   @State detailCategory: string = '';
   @State detailStatus: string = '';
@@ -433,7 +434,7 @@ struct Index {
 
   private filteredItems(): CollectionItem[] {
     const keyword = this.searchText.trim().toLowerCase();
-    return this.items.filter((item: CollectionItem) => {
+    const filtered = this.items.filter((item: CollectionItem) => {
       const categoryMatched = this.selectedCategory === '全部' ||
         item.category === this.selectedCategory;
       if (!categoryMatched) {
@@ -447,6 +448,11 @@ struct Index {
         item.notes.toLowerCase().includes(keyword) ||
         item.author.toLowerCase().includes(keyword);
     });
+    return filtered.sort((left: CollectionItem, right: CollectionItem) =>
+      this.newestFirst
+        ? right.collect_time - left.collect_time || right.id - left.id
+        : left.collect_time - right.collect_time || left.id - right.id
+    );
   }
 
   private categoryCount(category: string): number {
@@ -1010,7 +1016,7 @@ struct Index {
         .alignItems(HorizontalAlign.Start)
         Blank()
         Row({ space: 4 }) {
-          Text('按时间')
+          Text(this.newestFirst ? '最新优先' : '最早优先')
             .fontSize(13)
             .lineHeight(18)
             .fontWeight(FontWeight.Medium)
@@ -1023,6 +1029,9 @@ struct Index {
         .padding({ left: 12, right: 10, top: 9, bottom: 9 })
         .backgroundColor('#FFFFFF')
         .borderRadius(18)
+        .onClick(() => {
+          this.newestFirst = !this.newestFirst;
+        })
       }
       .width('100%')
       .padding({ left: 20, right: 20, top: 8 })

@@ -1,8 +1,8 @@
 {
-  "versionName": "0.4.9",
-  "versionCode": 1000018,
-  "downloadUrl": "https://cdn.jsdelivr.net/gh/yyj7315/collection-genie@v0.4.9/artifacts/collection-genie-0.4.9.hap",
-  "sha256": "19F51B0C18907D8119A99DFB4A6AF102A6681E7164DDA9920CE73B110953CF69",
-  "releaseNotes": "启用全新星芒精灵图标；按新设计重做首页、内容库、统计、我的与内容详情五个页面，采用薄荷绿视觉与底部胶囊导航，功能逻辑不变。",
-  "publishedAt": "2026-12-26T16:55:00+08:00"
+  "versionName": "0.4.10",
+  "versionCode": 1000019,
+  "downloadUrl": "https://cdn.jsdelivr.net/gh/yyj7315/collection-genie@v0.4.10/artifacts/collection-genie-0.4.10.hap",
+  "sha256": "8012239633F3FD4F9085A8FA9D97E0FBFDA627F40696F652C59B1C5CCDEBE56B",
+  "releaseNotes": "统一商店与安装后的应用图标；修复内容库时间排序按钮无响应。",
+  "publishedAt": "2026-12-27T18:50:00+08:00"
 }

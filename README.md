@@ -4,8 +4,8 @@
 
 ![收藏夹精灵应用图标](AppScope/resources/base/media/collection_icon.png)
 
-当前版本：`0.4.9`
-0.4.9 启用全新星芒精灵图标，并按新设计重做首页、内容库、统计、我的与内容详情五个页面（薄荷绿视觉、底部胶囊导航），功能逻辑不变。华为应用市场在架版本为 0.4.8，本版本已提交审核（预审中）。
+当前版本：`0.4.10`
+0.4.10 按华为审核反馈统一安装后桌面图标与商店图标，并修复内容库时间排序按钮无响应。华为应用市场在架版本为 0.4.8，0.4.9 审核未通过。
 
 ## 已实现功能
 
@@ -87,22 +87,22 @@
 
 可安装的 HAP 包：
 
-[artifacts/collection-genie-0.4.9.hap](artifacts/collection-genie-0.4.9.hap)
+[artifacts/collection-genie-0.4.10.hap](artifacts/collection-genie-0.4.10.hap)
 
 SHA-256：
 
 ```text
-19f51b0c18907d8119a99dfb4a6af102a6681e7164dda9920ce73b110953cf69
+8012239633f3fd4f9085a8fa9d97e0fbfda627f40696f652c59b1c5ccdebe56b
 ```
 
 华为应用市场使用正式签名的 App Pack：
 
-[artifacts/collection-genie-0.4.9.app](artifacts/collection-genie-0.4.9.app)
+[artifacts/collection-genie-0.4.10.app](artifacts/collection-genie-0.4.10.app)
 
 SHA-256：
 
 ```text
-7924c8dfc3df57887defa910a192f0acea75d08cc21f4d1bafda7154b62ff76b
+cdffdfa89a0bbdc891e11042bd6cd2d86e610517fe4aec6c8c496a64568a37ad
 ```
 
 该 HAP 使用正式发布证书和发布 Profile 签名，与调试签名版本不能直接覆盖安装。
