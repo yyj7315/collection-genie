@@ -1,8 +1,8 @@
 {
-  "versionName": "0.4.10",
-  "versionCode": 1000019,
-  "downloadUrl": "https://cdn.jsdelivr.net/gh/yyj7315/collection-genie@v0.4.10/artifacts/collection-genie-0.4.10.hap",
-  "sha256": "8012239633F3FD4F9085A8FA9D97E0FBFDA627F40696F652C59B1C5CCDEBE56B",
-  "releaseNotes": "统一商店与安装后的应用图标；修复内容库时间排序按钮无响应。",
-  "publishedAt": "2026-12-27T18:50:00+08:00"
+  "versionName": "0.4.11",
+  "versionCode": 1000020,
+  "downloadUrl": "https://cdn.jsdelivr.net/gh/yyj7315/collection-genie@v0.4.11/artifacts/collection-genie-0.4.11.hap",
+  "sha256": "9152796948FD0A6BEE610744D10EC5D18F2D218A6D53B56916998184E5BE989D",
+  "releaseNotes": "统一使用紫色星芒精灵应用图标；保留内容库时间排序修复。",
+  "publishedAt": "2026-12-27T19:45:00+08:00"
 }

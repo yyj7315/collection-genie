@@ -4,8 +4,8 @@
 
 ![收藏夹精灵应用图标](AppScope/resources/base/media/collection_icon.png)
 
-当前版本：`0.4.10`
-0.4.10 按华为审核反馈统一安装后桌面图标与商店图标，并修复内容库时间排序按钮无响应。华为应用市场在架版本为 0.4.8，0.4.9 审核未通过；0.4.10 已重新提交审核，当前预审中。
+当前版本：`0.4.11`
+0.4.11 将桌面、启动页、分享面板图标统一为紫色星芒精灵，真机验证通过；上架资料中的图标也需同步为这一版本。内容库时间排序修复保留自 0.4.10。
 
 ## 已实现功能
 
@@ -40,7 +40,7 @@
 - 分享次数能够累计
 - 分类、完成状态可即时修改
 - 统计页与详情页可以正常使用
-- 0.4.10 覆盖安装后保留原有收藏；桌面图标与商店图标一致，内容库时间排序可双向切换并更新列表
+- 0.4.11 覆盖安装后保留原有收藏；桌面显示紫色星芒精灵图标，内容库时间排序可双向切换并更新列表
 
 详细记录见 [TEST_RESULT.md](TEST_RESULT.md)。
 
@@ -88,22 +88,22 @@
 
 可安装的 HAP 包：
 
-[artifacts/collection-genie-0.4.10.hap](artifacts/collection-genie-0.4.10.hap)
+[artifacts/collection-genie-0.4.11.hap](artifacts/collection-genie-0.4.11.hap)
 
 SHA-256：
 
 ```text
-8012239633f3fd4f9085a8fa9d97e0fbfda627f40696f652c59b1c5ccdebe56b
+9152796948fd0a6bee610744d10ec5d18f2d218a6d53b56916998184e5be989d
 ```
 
 华为应用市场使用正式签名的 App Pack：
 
-[artifacts/collection-genie-0.4.10.app](artifacts/collection-genie-0.4.10.app)
+[artifacts/collection-genie-0.4.11.app](artifacts/collection-genie-0.4.11.app)
 
 SHA-256：
 
 ```text
-cdffdfa89a0bbdc891e11042bd6cd2d86e610517fe4aec6c8c496a64568a37ad
+9e35fd3df0fc45f0ed1360326939f766252191c021163f6cd406e0d51c2f0533
 ```
 
 该 HAP 使用正式发布证书和发布 Profile 签名，与调试签名版本不能直接覆盖安装。

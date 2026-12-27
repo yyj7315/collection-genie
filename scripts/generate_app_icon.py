@@ -1,7 +1,9 @@
 """从 1024×1024 源图标生成收藏夹精灵的全套应用图标资源。
 
 用法：
-  python scripts/generate_app_icon.py <源图标.png>
+  python scripts/generate_app_icon.py [源图标.png]
+
+默认源图标：assets/app-icon-source.png（紫色星芒精灵）。
 
 生成内容：
   AppScope/resources/base/media/collection_icon.png  （完整图标，RGBA 1024）
@@ -52,10 +54,10 @@ def extend_edges(rgba: Image.Image) -> Image.Image:
 
 
 def main() -> None:
-    if len(sys.argv) < 2:
+    if len(sys.argv) > 2:
         print(__doc__)
         sys.exit(1)
-    source_path = sys.argv[1]
+    source_path = sys.argv[1] if len(sys.argv) == 2 else os.path.join(ROOT, 'assets', 'app-icon-source.png')
     source = Image.open(source_path).convert('RGBA')
     if source.size != (1024, 1024):
         source = source.resize((1024, 1024), Image.LANCZOS)
